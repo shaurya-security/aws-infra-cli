@@ -1,0 +1,158 @@
+shaurya@fedora:~/scratch$ create_environment 
+
+[*] Creating VPC:-- shaurya-vpc
+[+] VPC Created
+ID   : vpc-029d4b62a3f880a54
+NAME : shaurya-vpc
+CIDR : 10.0.0.0/16
+
+
+[*] Auto-selected VPC: shaurya-vpc
+
+[*] Creating Subnet: public-subnet ...
+[+] Subnet Created
+ID   : subnet-06e0257b5d69acc87
+NAME : public-subnet
+CIDR : 10.0.1.0/24
+TYPE : public
+VPC  : vpc-029d4b62a3f880a54
+
+
+[*] Creating IGW:-- Shaurya-igw
+
+[+] Internet Gateway Created
+ID   : igw-07bbc5594719fb83e
+NAME : Shaurya-igw
+
+[*] Auto-selected IGW: Shaurya-igw
+
+[*] Auto-selected VPC: shaurya-vpc
+
+[*] Attaching IGW...
+IGW : Shaurya-igw
+VPC : shaurya-vpc
+
+[+] IGW Attached Successfully
+
+[*] Auto-selected VPC: shaurya-vpc
+
+[*] Creating Route Table...
+[+] Route Table Created
+ID   : rtb-0eeace63afc2830c8
+NAME : public-rtb
+VPC  : vpc-029d4b62a3f880a54
+
+
+[*] Associating public-rtb → public-subnet ...
+[+] Associated: public-rtb → public-subnet
+ASSOCIATIONID : rtbassoc-082eb85943a5f19bd
+
+
+[*] Auto-selected Route Table: public-rtb
+
+[*] Auto-selected IGW: Shaurya-igw
+
+[*] Creating Route...
+{
+    "Return": true
+}
+
+[+] Route Created
+ROUTE TABLE : public-rtb
+DESTINATION : 0.0.0.0/0
+GATEWAY     : Shaurya-igw
+
+[*] Auto-selected VPC: shaurya-vpc
+
+[*] Enabling DNS for shaurya-vpc...
+[+] DNS Enabled (Support: true, Hostnames: true)
+
+[*] Auto-selected VPC: shaurya-vpc
+
+[+] Bastion Security Group Created
+ID   : sg-00374f3708a6f9871
+NAME : shaurya-bastion-sg
+
+
+[*] Auto-selected VPC: shaurya-vpc
+
+[*] Auto-selected Bastion Security Group: shaurya-bastion-sg
+
+[+] WebServer Security Group Created
+ID   : sg-05c636b7b910109cc
+NAME : shaurya-webserver-sg
+
+
+[*] Auto-selected VPC: shaurya-vpc
+
+[*] Auto-selected WebServer Security Group: shaurya-webserver-sg
+[+] Database Security Group Created
+ID   : sg-021d3d333e6b6bc6c
+NAME : shaurya-database-sg
+
+
+[*] Auto-selected VPC: shaurya-vpc
+
+[*] Creating Subnet: private-subnet ...
+[+] Subnet Created
+ID   : subnet-08ae3bf09256b7622
+NAME : private-subnet
+CIDR : 10.0.2.0/24
+TYPE : private
+VPC  : vpc-029d4b62a3f880a54
+
+
+[*] Auto-selected VPC: shaurya-vpc
+
+[*] Creating Route Table...
+[+] Route Table Created
+ID   : rtb-05f2ca551be104066
+NAME : private-rtb
+VPC  : vpc-029d4b62a3f880a54
+
+
+[*] Already associated: public-rtb → public-subnet, skipping
+
+[*] Associating private-rtb → private-subnet ...
+[+] Associated: private-rtb → private-subnet
+ASSOCIATIONID : rtbassoc-0ab3e9a7ffd79ecc3
+
+[+] Using existing key pair
+
+[*] Using cached AMI: ami-00c5d5e886a26d124
+
+[*] Launching shaurya-bastion instance...
+[+] Instance launched: shaurya-bastion (i-0c077a3b44ab9fdc0)
+[+] Using existing key pair
+
+[*] Using cached AMI: ami-00c5d5e886a26d124
+
+[*] Launching shaurya-webserver instance...
+[+] Instance launched: shaurya-webserver (i-06838cc83d36754fe)
+
+[*] Checking Source/Destination Check...
+
+[*] Disabling Source/Destination Check...
+[+] Source/Destination Check disabled
+
+[*] Checking NAT route...
+[+] NAT route configured
+
+[*] Checking Bastion Security Group...
+[+] Private subnet SG rule added
+[+] NAT instance configuration completed
+[!] Run the following NAT bootstrap script on Bastion:
+
+#!/bin/bash
+
+sudo sysctl -w net.ipv4.ip_forward=1
+echo "net.ipv4.ip_forward = 1" | sudo tee -a /etc/sysctl.conf
+
+sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+
+sudo yum install -y iptables-services
+sudo service iptables save
+
+
+============ Completed at : 2026-06-06 18:32:11 ============
+[+] Environment created in 88s

@@ -1,0 +1,119 @@
+shaurya@fedora:~/scratch$ auto_delete_environment 
+
+[*] Terminating all EC2 instances...
+
+[*] Terminating shaurya-bastion (i-0c077a3b44ab9fdc0)...
+[+]   Terminated: shaurya-bastion
+
+[*] Terminating shaurya-webserver (i-06838cc83d36754fe)...
+[+]   Terminated: shaurya-webserver
+[+] All 2 instance(s) terminated successfully
+
+[*] Waiting for instance(s) to fully terminate...
+[+] All instance(s) fully terminated
+
+[*] Deleting ALL security group rules...
+
+[*] Found 5 rule(s) to delete
+
+[*] Processing shaurya-bastion-sg (sg-00374f3708a6f9871)...
+[+]   Removed: tcp/22 from 27.60.206.186/32
+
+[*] Processing shaurya-webserver-sg (sg-05c636b7b910109cc)...
+[+]   Removed: tcp/22 from SG sg-00374f3708a6f9871
+
+[*] Processing shaurya-webserver-sg (sg-05c636b7b910109cc)...
+[+]   Removed: tcp/80 from 0.0.0.0/0
+
+[*] Processing shaurya-database-sg (sg-021d3d333e6b6bc6c)...
+[+]   Removed: tcp/5432 from SG sg-05c636b7b910109cc
+
+[*] Processing shaurya-bastion-sg (sg-00374f3708a6f9871)...
+[+]   Removed: ALL traffic from 10.0.2.0/24
+[+] All 5 rule(s) deleted successfully
+
+[*] Deleting ALL Security Groups...
+
+[*] Found 3 security group(s) to delete
+
+[*] Deleting Security Group: shaurya-database-sg (sg-021d3d333e6b6bc6c)
+[+]   Deleted: shaurya-database-sg
+
+[*] Deleting Security Group: shaurya-webserver-sg (sg-05c636b7b910109cc)
+[+]   Deleted: shaurya-webserver-sg
+
+[*] Deleting Security Group: shaurya-bastion-sg (sg-00374f3708a6f9871)
+[+]   Deleted: shaurya-bastion-sg
+[+] All 3 Security Groups deleted successfully
+
+[*] Deleting ALL routes...
+
+[*] Found 2 route(s) to delete
+
+[*] Deleting route: 0.0.0.0/0 → igw-07bbc5594719fb83e
+[+]   Deleted: 0.0.0.0/0
+
+[*] Deleting route: 0.0.0.0/0 → eni-0b37df429cb37aaa1
+[+]   Deleted: 0.0.0.0/0
+[+] All 2 route(s) deleted successfully
+
+[*] Deleting ALL route table associations...
+
+[*] Found 2 association(s) to delete
+
+[*] Disassociating: public-rtb → subnet-06e0257b5d69acc87
+[+]   Removed association: rtbassoc-082eb85943a5f19bd
+
+[*] Disassociating: private-rtb → subnet-08ae3bf09256b7622
+[+]   Removed association: rtbassoc-0ab3e9a7ffd79ecc3
+[+] All 2 association(s) removed successfully
+
+[*] Deleting ALL route tables...
+
+[*] Found 2 route table(s) to delete
+
+[*] Deleting route table: public-rtb (rtb-0eeace63afc2830c8)
+[+]   Deleted: public-rtb
+
+[*] Deleting route table: private-rtb (rtb-05f2ca551be104066)
+[+]   Deleted: private-rtb
+[+] All 2 route table(s) deleted successfully
+
+[*] Detaching ALL Internet Gateways...
+
+[*] Found 1 IGW attachment(s) to detach
+
+[*] Detaching IGW: Shaurya-igw from shaurya-vpc
+[+]   Detached: Shaurya-igw from shaurya-vpc
+[+] All 1 IGW attachment(s) detached successfully
+
+[*] Deleting ALL Internet Gateways...
+
+[*] Found 1 IGW(s) to delete
+
+[*] Deleting IGW: Shaurya-igw (igw-07bbc5594719fb83e)
+[+]   Deleted: Shaurya-igw
+[+] All 1 IGW(s) deleted successfully
+
+[*] Deleting ALL subnets...
+
+[*] Found 2 subnet(s) to delete
+
+[*] Deleting subnet: public-subnet (subnet-06e0257b5d69acc87)
+[+]   Deleted: public-subnet
+
+[*] Deleting subnet: private-subnet (subnet-08ae3bf09256b7622)
+[+]   Deleted: private-subnet
+[+] All 2 subnet(s) deleted successfully
+
+[*] Deleting ALL VPCs...
+
+[*] Found 1 VPC(s) to delete
+
+[*] Deleting VPC: shaurya-vpc (vpc-029d4b62a3f880a54)
+[+]   Deleted: shaurya-vpc
+[+] All 1 VPC(s) deleted successfully
+[+] Environment deleted successfully
+
+============ Completed at : 2026-06-06 18:38:08 ============
+[+] Environment cleaned up in 80s

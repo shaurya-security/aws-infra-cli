@@ -1,0 +1,121 @@
+shaurya@fedora:~/scratch$ list_environment 
+
+======================== SAVED VPCS ========================
+ 1.  NAME: shaurya-vpc
+      ID : vpc-029d4b62a3f880a54
+
+======================== DNS STATUS ========================
+ 1. NAME      : shaurya-vpc
+    ID        : vpc-029d4b62a3f880a54
+    SUPPORT   : true
+    HOSTNAMES : true
+
+====================== SAVED SUBNETS =======================
+ 1.  NAME : public-subnet
+     ID   : subnet-06e0257b5d69acc87
+     TYPE : public
+     CIDR : 10.0.1.0/24
+     VPC  : vpc-029d4b62a3f880a54
+
+ 2.  NAME : private-subnet
+     ID   : subnet-08ae3bf09256b7622
+     TYPE : private
+     CIDR : 10.0.2.0/24
+     VPC  : vpc-029d4b62a3f880a54
+
+================= SAVED INTERNET GATEWAYS ==================
+ 1.  NAME : Shaurya-igw
+     ID   : igw-07bbc5594719fb83e
+
+================== SAVED IGW ATTACHMENTS ===================
+ 1.  IGW NAME : Shaurya-igw
+     IGW ID   : igw-07bbc5594719fb83e
+     VPC NAME : shaurya-vpc
+     VPC ID   : vpc-029d4b62a3f880a54
+
+==================== SAVED ROUTE TABLES ====================
+ 1.  NAME : public-rtb
+     ID   : rtb-0eeace63afc2830c8
+     VPC  : vpc-029d4b62a3f880a54
+ 2.  NAME : private-rtb
+     ID   : rtb-05f2ca551be104066
+     VPC  : vpc-029d4b62a3f880a54
+
+========================== ROUTES ==========================
+ 1. TABLE       : public-rtb
+    ID          : rtb-0eeace63afc2830c8
+    DESTINATION : 0.0.0.0/0
+    GATEWAY     : igw-07bbc5594719fb83e
+    STATE       : active
+ 2. TABLE       : private-nat-route
+    ID          : rtb-05f2ca551be104066
+    DESTINATION : 0.0.0.0/0
+    GATEWAY     : eni-0b37df429cb37aaa1
+    STATE       : active
+
+======================= ASSOCIATIONS =======================
+ 1. TABLE       : public-rtb
+    RT ID       : rtb-0eeace63afc2830c8
+    ASSOCIATION : rtbassoc-082eb85943a5f19bd
+    SUBNET      : subnet-06e0257b5d69acc87
+    MAIN        : False
+
+ 2. TABLE       : private-rtb
+    RT ID       : rtb-05f2ca551be104066
+    ASSOCIATION : rtbassoc-0ab3e9a7ffd79ecc3
+    SUBNET      : subnet-08ae3bf09256b7622
+    MAIN        : False
+
+================== SAVED SECURITY GROUPS ===================
+ 1.  NAME : shaurya-bastion-sg
+     ID   : sg-00374f3708a6f9871
+     VPC  : vpc-029d4b62a3f880a54
+     DESC : Bastion host SG
+
+ 2.  NAME : shaurya-webserver-sg
+     ID   : sg-05c636b7b910109cc
+     VPC  : vpc-029d4b62a3f880a54
+     DESC : WebServer SG
+
+ 3.  NAME : shaurya-database-sg
+     ID   : sg-021d3d333e6b6bc6c
+     VPC  : vpc-029d4b62a3f880a54
+     DESC : Database SG
+
+========================= SG RULES =========================
+ 1. SG       : shaurya-bastion-sg (sg-00374f3708a6f9871)
+    RULE     : tcp/22
+    CIDR     : 27.60.206.186/32
+
+ 2. SG       : shaurya-webserver-sg (sg-05c636b7b910109cc)
+    RULE     : tcp/22
+    SOURCE SG: sg-00374f3708a6f9871
+
+ 3. SG       : shaurya-webserver-sg (sg-05c636b7b910109cc)
+    RULE     : tcp/80
+    CIDR     : 0.0.0.0/0
+
+ 4. SG       : shaurya-database-sg (sg-021d3d333e6b6bc6c)
+    RULE     : tcp/5432
+    SOURCE SG: sg-05c636b7b910109cc
+
+ 5. SG       : shaurya-bastion-sg (sg-00374f3708a6f9871)
+    RULE     : -1/all
+    CIDR     : 10.0.2.0/24
+
+=================== SAVED EC2 INSTANCES ====================
+ 1.  NAME       : shaurya-bastion
+     ID         : i-0c077a3b44ab9fdc0
+     STATE      : running
+     PUBLIC IP  : 13.207.149.74
+     PRIVATE IP : 10.0.1.163
+     SUBNET     : subnet-06e0257b5d69acc87
+     SG         : sg-00374f3708a6f9871
+
+ 2.  NAME       : shaurya-webserver
+     ID         : i-06838cc83d36754fe
+     STATE      : running
+     PUBLIC IP  : None
+     PRIVATE IP : 10.0.2.5
+     SUBNET     : subnet-08ae3bf09256b7622
+     SG         : sg-05c636b7b910109cc

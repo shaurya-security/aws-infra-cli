@@ -1,0 +1,97 @@
+# NAT Bootstrap — Bastion configuration + private subnet internet connectivity proof
+# Date: 2026-06-06
+# Bastion: 13.207.149.74 (10.0.1.163)  — public subnet
+# WebServer: 10.0.2.5                   — private subnet, no public IP
+
+# ── Step 1: First ping from WebServer (before NAT bootstrap) ─────────────────
+
+shaurya@fedora:~/scratch$ ssh_webserver
+[+] AWS key already loaded
+[+] SSH access already current: 27.60.206.186/32
+...
+[ec2-user@ip-10-0-2-5 ~]$ ping -c 4 google.com
+PING google.com (192.178.173.102) 56(84) bytes of data.
+
+--- google.com ping statistics ---
+4 packets transmitted, 0 received, 100% packet loss, time 3075ms
+
+# Result: 100% packet loss — NAT not yet active. Private subnet has no outbound route.
+
+# ── Step 2: Run bootstrap script on Bastion ──────────────────────────────────
+
+shaurya@fedora:~/scratch$ ssh_bastion
+[+] AWS key already loaded
+[+] SSH access already current: 27.60.206.186/32
+Last login: Sat Jun  6 13:04:37 2026 from 27.60.206.186
+...
+[ec2-user@ip-10-0-1-163 ~]$ sudo sysctl -w net.ipv4.ip_forward=1
+net.ipv4.ip_forward = 1
+
+[ec2-user@ip-10-0-1-163 ~]$ echo "net.ipv4.ip_forward = 1" | sudo tee -a /etc/sysctl.conf
+net.ipv4.ip_forward = 1
+
+[ec2-user@ip-10-0-1-163 ~]$ sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+
+[ec2-user@ip-10-0-1-163 ~]$ sudo yum install -y iptables-services
+Loaded plugins: extras_suggestions, langpacks, priorities, update-motd
+Resolving Dependencies
+--> Running transaction check
+---> Package iptables-services.x86_64 0:1.8.4-10.amzn2.1.2 will be installed
+--> Finished Dependency Resolution
+
+Dependencies Resolved
+
+================================================================
+ Package                  Arch      Version              Size
+================================================================
+Installing:
+ iptables-services        x86_64    1.8.4-10.amzn2.1.2   58 k
+
+Transaction Summary
+================================================================
+Install  1 Package
+
+Total download size: 58 k
+Installed size: 24 k
+Downloading packages:
+iptables-services-1.8.4-10.amzn2.1.2.x86_64.rpm       |  58 kB  00:00:00
+Running transaction check
+Running transaction test
+Transaction test succeeded
+Running transaction
+  Installing : iptables-services-1.8.4-10.amzn2.1.2.x86_64   1/1
+  Verifying  : iptables-services-1.8.4-10.amzn2.1.2.x86_64   1/1
+
+Installed:
+  iptables-services.x86_64 0:1.8.4-10.amzn2.1.2
+
+Complete!
+
+[ec2-user@ip-10-0-1-163 ~]$ sudo service iptables save
+iptables: Saving firewall rules to /etc/sysconfig/iptables:[  OK  ]
+
+[ec2-user@ip-10-0-1-163 ~]$ exit
+logout
+Connection to 13.207.149.74 closed.
+
+# ── Step 3: Ping from WebServer again (after NAT bootstrap) ──────────────────
+
+shaurya@fedora:~/scratch$ ssh_webserver
+[+] AWS key already loaded
+[+] SSH access already current: 27.60.206.186/32
+Last login: Sat Jun  6 13:04:42 2026 from ip-10-0-1-163.ap-south-1.compute.internal
+...
+[ec2-user@ip-10-0-2-5 ~]$ ping -c 4 google.com
+PING google.com (192.178.173.139) 56(84) bytes of data.
+64 bytes from lcbome-in-f139.1e100.net (192.178.173.139): icmp_seq=1 ttl=109 time=2.54 ms
+64 bytes from lcbome-in-f139.1e100.net (192.178.173.139): icmp_seq=2 ttl=109 time=2.53 ms
+64 bytes from lcbome-in-f139.1e100.net (192.178.173.139): icmp_seq=3 ttl=109 time=2.42 ms
+64 bytes from lcbome-in-f139.1e100.net (192.178.173.139): icmp_seq=4 ttl=109 time=2.66 ms
+
+--- google.com ping statistics ---
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms
+rtt min/avg/max/mdev = 2.423/2.540/2.662/0.091 ms
+
+# Result: 0% packet loss, ~2.5ms RTT
+# The private EC2 (10.0.2.5, no public IP) now has outbound internet access
+# routed through the Bastion ENI acting as a NAT instance.

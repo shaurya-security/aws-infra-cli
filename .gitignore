@@ -1,0 +1,21 @@
+# Local state files — contain real AWS resource IDs, excluded from version control
+database/*.db
+database/counters/*.count
+
+# SSH private keys — never commit
+*.pem
+.ssh/id_*
+
+# AWS credentials
+.aws/
+
+# Bash temp files created during sed/grep operations
+*.tmp
+
+# Editor artifacts
+*.swp
+*~
+
+# OS artifacts
+.DS_Store
+Thumbs.db
