@@ -1,29 +1,54 @@
 # aws-infra-cli
 
-A Bash-based CLI toolkit for provisioning and tearing down a full AWS VPC stack — entirely through the AWS CLI, with no Terraform or CloudFormation.
+A Bash CLI toolkit for managing AWS infrastructure — built from the AWS CLI up, with no Terraform, no CloudFormation, no console.
 
-Built during Phase 7 of a self-directed cybersecurity and cloud learning journey, after completing a guided AWS lab and realizing the understanding hadn't stuck. This toolkit is the unguided rebuild: every component understood, scripted, and owned.
+Every AWS resource has its own independent function. `create_vpc`, `create_subnet`, `authorize_ingress`, `launch_bastion`, `ssh_webserver` — each works standalone, tracks its own state locally, and composes cleanly with everything else.
 
----
-
-## What it does
-
-One command provisions a complete, working AWS environment:
-
-```bash
-source scripts/infra.sh
-create_environment
-```
-
-One command destroys it cleanly, in the correct dependency order:
-
-```bash
-auto_delete_environment
-```
+`create_environment` is one of those compositions. It is not the point.
 
 ---
 
-## Infrastructure created
+## Background
+
+This grew out of a failed attempt to rebuild Phase 4 AWS infrastructure from memory. The guided lab had covered everything. The understanding hadn't stuck.
+
+Rather than work around the gap, I stopped the next project and rebuilt from scratch — one resource at a time, no guidance, just the AWS CLI reference. The functions accumulated because the problems did. See [docs/STORY.md](docs/STORY.md) for the full account.
+
+---
+
+## What it actually is
+
+Eight modules covering every layer of AWS networking and compute. Each module is independently usable.
+
+Need one subnet? Run `create_subnet`.
+Need to revoke one SG rule? Run `revoke_ingress`.
+Need to SSH into the WebServer? Run `ssh_webserver` — it detects your current IP, updates the security group rule, and connects through the Bastion in one step.
+
+Want a custom layout — 4 subnets, 3 IGWs, 4 route tables — without typing 11 commands?
+
+```bash
+build_this() {
+    create_subnet
+    create_subnet
+    create_subnet
+    create_subnet
+    create_route_table
+    create_route_table
+    create_route_table
+    create_route_table
+    create_igw
+    create_igw
+    create_igw
+}
+```
+
+Adjust the name pool in `com_arg.sh`. Run it. Done. The orchestration is just another wrapper.
+
+`create_environment` works the same way — 14 functions called in the correct sequence. Subnets before route tables. Route tables before associations. IGW before routes. DNS after the VPC is stable. The dependency order is the knowledge. The automation is a consequence.
+
+---
+
+## Infrastructure the full environment builds
 
 ```
 VPC (10.0.0.0/16)
@@ -34,36 +59,31 @@ VPC (10.0.0.0/16)
 └── Security Groups (chained: Bastion → WebServer → Database)
 ```
 
-Optional: the Bastion can be configured as a NAT instance, giving the private subnet outbound internet access without a managed NAT Gateway.
+The Bastion can be configured as a NAT instance, giving the private subnet outbound internet access without a managed NAT Gateway.
 
 ---
 
-## Key commands
+## Functions by module
 
-| Command | What it does |
+| Module | What it covers |
 |---|---|
-| `create_environment` | Creates the full stack in one shot |
-| `list_environment` | Shows every tracked resource |
-| `auto_delete_environment` | Destroys everything in dependency order |
-| `launch_bastion` | Launches EC2 in the public subnet |
-| `launch_webserver` | Launches EC2 in the private subnet |
-| `enable_nat_instance` | Turns the Bastion into a NAT gateway |
-| `ssh_bastion` | SSH into the Bastion (auto-updates SG with your current IP) |
-| `ssh_webserver` | SSH into the WebServer via Bastion jump |
+| `vpc.sh` | `create_vpc`, `list_vpcs`, `select_vpc`, `delete_vpc`, `delete_all_vpcs` |
+| `subnet.sh` | `create_subnet`, `list_subnets`, `select_subnet`, `delete_subnet`, `delete_all_subnets` |
+| `dns_igw.sh` | `create_igw`, `attach_igw`, `detach_igw`, `enable_dns`, `disable_dns`, `detach_all_igws`, `delete_all_igws` |
+| `route_tables.sh` | `create_route_table`, `create_route`, `associate_route_table`, `disassociate_route_table`, `delete_all_routes`, `delete_all_route_tables`, `delete_all_associations` |
+| `sg.sh` | `create_security_group`, `authorize_ingress`, `revoke_ingress`, `list_rules`, `create_bastion_sg`, `create_webserver_sg`, `create_database_sg`, `delete_all_rules`, `delete_all_sgs` |
+| `instance.sh` | `launch_bastion`, `launch_webserver`, `launch_instance`, `enable_nat_instance`, `ssh_bastion`, `ssh_webserver`, `refresh_bastion_access_in_sg`, `start_all_instances`, `stop_all_instances`, `delete_all_instances` |
+| `infra.sh` | `create_environment`, `list_environment`, `auto_delete_environment` |
 
 ---
 
 ## Demo
 
-A complete create → NAT → delete cycle was run on 2026-06-06. The full terminal output is in [`demo/`](demo/).
+A complete cycle was run on 2026-06-06. Full terminal output and screenshots are in [`demo/`](demo/).
 
-```
-create_environment   →  88 seconds, zero errors
-ssh_bastion          →  connected to 13.207.149.74
-ssh_webserver        →  jumped through Bastion to 10.0.2.5 (private, no public IP)
-ping google.com      →  100% loss before NAT bootstrap, 0% loss after (2.5ms RTT)
-auto_delete_environment  →  80 seconds, all 10 resource types cleaned in dependency order
-```
+[`demo/screenshots/README.md`](demo/screenshots/README.md) is one scrollable file — function source first, then terminal output, for each operation. The three orchestration functions (`create_environment`, `list_environment`, `auto_delete_environment`) are shown as code screenshots so the structure of the tool is visible alongside what it produces.
+
+The NAT proof is the most concrete part: `ping google.com` from a private EC2 with no public IP — 100% loss before the Bastion bootstrap, 0% loss after. The route table, the source/destination check, the `iptables MASQUERADE` rule — all of it visible in the logs.
 
 ---
 
@@ -76,10 +96,11 @@ git clone https://github.com/your-username/aws-infra-cli.git
 cd aws-infra-cli
 
 source scripts/infra.sh
-create_environment
 ```
 
-See [docs/SETUP.md](docs/SETUP.md) for full prerequisites and configuration.
+From there, every function is available in your shell. Call them individually or run `create_environment` for the full stack.
+
+See [docs/SETUP.md](docs/SETUP.md) for prerequisites and configuration.
 
 ---
 
@@ -100,14 +121,30 @@ aws-infra-cli/
 │   ├── SETUP.md          # Prerequisites and configuration
 │   ├── ARCHITECTURE.md   # Component design and NAT flow
 │   ├── DESIGN.md         # Key design decisions
-│   └── BUGS.md           # Mistakes made and how each was fixed
+│   ├── BUGS.md           # Mistakes made and how each was fixed
+│   └── STORY.md          # How this got built
 ├── demo/
-│   └── screenshots/      # Terminal output captures
+│   └── screenshots/      # Terminal output captures, organized by operation
 ├── database/             # Runtime state (.db files, excluded from git)
 │   └── counters/
 ├── .gitignore
 └── README.md
 ```
+
+---
+
+## How state is tracked
+
+Each resource ID is stored locally in a pipe-delimited `.db` file on creation and removed on deletion. No querying AWS by tag — tag-based filters return terminated instances, which caused real bugs during development (documented in [docs/BUGS.md](docs/BUGS.md)).
+
+```
+database/vpcs.db            →  vpc-id|name
+database/subnets.db         →  subnet-id|name|type|vpc-id|cidr-octet
+database/security_groups.db →  sg-id|name|description|vpc-id
+database/ec2.db             →  instance-id|name|subnet-id|sg-id|state
+```
+
+Twelve `.db` files in total. State survives session resets. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full schema.
 
 ---
 
@@ -118,34 +155,8 @@ aws-infra-cli/
 | Language | Bash 5+ |
 | Cloud | AWS CLI v2 |
 | State | Flat pipe-delimited `.db` files |
-| SSH | Agent forwarding, `ProxyJump` through Bastion |
+| SSH | Agent forwarding, jump through Bastion |
 | NAT | Bastion as NAT instance (source/dest check disabled, `iptables MASQUERADE`) |
-
----
-
-## How state is tracked
-
-Rather than querying AWS on every operation, each resource ID is stored locally in a pipe-delimited `.db` file on creation and removed on deletion. This avoids tag-based lookups, which can return stale results from terminated instances.
-
-```
-database/vpcs.db            →  vpc-id|name
-database/subnets.db         →  subnet-id|name|type|vpc-id|cidr-octet
-database/security_groups.db →  sg-id|name|description|vpc-id
-database/ec2.db             →  instance-id|name|subnet-id|sg-id|state
-...
-```
-
-Twelve `.db` files in total. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full schema.
-
----
-
-## Why I built this
-
-After Phase 4 (Cloud Fundamentals), I had run every AWS CLI command. I had not understood any of them well enough to reproduce the work without guidance.
-
-Two phases later, heading into a Wazuh-on-AWS project, that gap became a blocker. Rather than working around it, I stopped and rebuilt from scratch — no tutorials, no guided sessions, just the AWS CLI reference and Bash.
-
-The result is this toolkit. Every function exists because I needed it. Every bug documented in [docs/BUGS.md](docs/BUGS.md) is one I encountered and fixed.
 
 ---
 
@@ -154,7 +165,7 @@ The result is this toolkit. Every function exists because I needed it. Every bug
 - [x] Full networking stack: VPC, subnets, IGW, route tables, security groups
 - [x] Compute: key pair management, AMI caching, EC2 launch and lifecycle
 - [x] NAT: Bastion as NAT instance with idempotent setup
-- [x] SSH: one-command access with automatic SG IP refresh
+- [x] SSH: automatic SG IP refresh before every connection
 - [x] Cleanup: full teardown in correct dependency order
 - [ ] CloudTrail integration (planned)
 - [ ] S3 bucket management (planned)
