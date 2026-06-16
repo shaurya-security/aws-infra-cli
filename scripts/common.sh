@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# com_arg.sh
+# common.sh
 #
 # Central configuration for aws-infra-cli.
 # All scripts source this file (directly or transitively).
