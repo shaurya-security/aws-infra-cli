@@ -24,25 +24,28 @@ Need one subnet? Run `create_subnet`.
 Need to revoke one SG rule? Run `revoke_ingress`.
 Need to SSH into the WebServer? Run `ssh_webserver` — it detects your current IP, updates the security group rule, and connects through the Bastion in one step.
 
-Want a custom layout — 4 subnets, 3 IGWs, 4 route tables — without typing 11 commands?
+Every function is independently usable and composable.
+
+For example, a custom environment is just another shell function:
 
 ```bash
-build_this() {
+create_lab() {
+    create_vpc
     create_subnet
     create_subnet
-    create_subnet
-    create_subnet
-    create_route_table
-    create_route_table
-    create_route_table
-    create_route_table
     create_igw
-    create_igw
-    create_igw
+    attach_igw
+    create_route_table
+    create_route
+    launch_bastion
+    launch_webserver
 }
 ```
 
-Adjust the name pool in `com_arg.sh`. Run it. Done. The orchestration is just another wrapper.
+The toolkit does not distinguish between "manual" and "automated" workflows.
+`create_environment` is simply a predefined composition of the same primitives.
+
+Adjust the name pool in `common.sh`. Run it. Done. The orchestration is just another wrapper.
 
 `create_environment` works the same way — 14 functions called in the correct sequence. Subnets before route tables. Route tables before associations. IGW before routes. DNS after the VPC is stable. The dependency order is the knowledge. The automation is a consequence.
 
