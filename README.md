@@ -1,11 +1,22 @@
-# 🛠️ aws-infra-cli
+<p align="center">
+  <img src="demo/screenshots/banner_aws_infra_cli.png" alt="aws-infra-cli" width="100%">
+</p>
 
-> A Bash CLI toolkit for managing AWS infrastructure — built from the AWS CLI up, with no Terraform, no CloudFormation, no console.
+<h1 align="center"> AWS Infrastructure CLI </h1>
 
-![Bash](https://img.shields.io/badge/Bash-5%2B-4EAA25?style=flat-square&logo=gnu-bash&logoColor=white)
-![AWS CLI](https://img.shields.io/badge/AWS%20CLI-v2-FF9900?style=flat-square&logo=amazon-aws&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
-![Status](https://img.shields.io/badge/Status-Active-success?style=flat-square)
+<p align="center">
+A Bash CLI toolkit for managing AWS infrastructure — built from the AWS CLI up, with no Terraform, no CloudFormation, no console.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Bash-5%2B-4EAA25?style=flat-square&logo=gnubash&logoColor=white" alt="Bash">
+  <img src="https://img.shields.io/badge/AWS%20CLI-v2-FF9900?style=flat-square&logo=amazonaws&logoColor=white" alt="AWS CLI">
+  <img src="https://img.shields.io/badge/AWS-VPC-FF9900?style=flat-square&logo=amazonaws&logoColor=white" alt="AWS">
+  <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT">
+  <img src="https://img.shields.io/badge/Status-Active-success?style=flat-square" alt="Status">
+</p>
+
+---
 
 Every AWS resource has its own independent function. `create_vpc`, `create_subnet`, `authorize_ingress`, `launch_bastion`, `ssh_webserver` — each works standalone, tracks its own state locally, and composes cleanly with everything else.
 
