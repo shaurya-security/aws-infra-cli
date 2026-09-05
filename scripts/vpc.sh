@@ -9,7 +9,8 @@
 #   delete_vpc        — delete the most recently created VPC
 #   delete_all_vpcs   — delete every tracked VPC (no prompts)
 
-source "$HOMELESS/com_arg.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/common.sh"
 
 
 create_vpc() {

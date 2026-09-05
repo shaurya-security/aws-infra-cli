@@ -16,7 +16,8 @@
 #   delete_all_rules        — (no prompts)
 #   delete_all_sgs          — reverse order (DB → Web → Bastion), no prompts
 
-source "$HOMELESS/route_tables.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/route_tables.sh"
 
 
 create_security_group() {

@@ -9,7 +9,8 @@
 #   delete_subnet        — delete the most recently created subnet
 #   delete_all_subnets   — delete every tracked subnet (no prompts)
 
-source "$HOMELESS/vpc.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/vpc.sh"
 
 
 create_subnet() {

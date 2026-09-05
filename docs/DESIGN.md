@@ -38,7 +38,7 @@ Alternate sed delimiter `\|...\|d` works but is less readable and easy to get wr
 All scripts form a single chain:
 
 ```
-infra.sh → instance.sh → sg.sh → route_tables.sh → dns_igw.sh → subnet.sh → vpc.sh → com_arg.sh
+infra.sh → instance.sh → sg.sh → route_tables.sh → dns_igw.sh → subnet.sh → vpc.sh → common.sh
 ```
 
 **Why:** Each script sources only its immediate dependency. This prevents variables from being overwritten by duplicate sourcing. The original design sourced multiple scripts independently, which caused variable collisions when two scripts both declared `DB="..."`.

@@ -16,7 +16,8 @@
 #   detach_all_igws     — detach every tracked IGW (no prompts)
 #   delete_all_igws     — delete every tracked IGW (no prompts)
 
-source "$HOMELESS/subnet.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/subnet.sh"
 
 
 create_igw() {

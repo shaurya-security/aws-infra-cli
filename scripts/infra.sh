@@ -9,8 +9,8 @@
 #   list_environment        — display all tracked resources
 #   auto_delete_environment — destroy everything in dependency order
 
-HOMELESS="$HOME/scratch"
-source "$HOMELESS/instance.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/instance.sh"
 
 
 list_environment() {

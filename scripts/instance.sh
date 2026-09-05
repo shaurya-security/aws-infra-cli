@@ -20,7 +20,8 @@
 #   refresh_bastion_access_in_sg — update SG with current public IP
 #   update_bastion_ip_in_local_ssh
 
-source "$HOMELESS/sg.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/sg.sh"
 
 
 # ---------------------------------------------------------------------------

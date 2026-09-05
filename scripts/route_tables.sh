@@ -19,7 +19,8 @@
 #   delete_all_route_tables — (no prompts)
 #   delete_all_associations — (no prompts)
 
-source "$HOMELESS/dns_igw.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$SCRIPT_DIR/dns_igw.sh"
 
 
 create_route_table() {

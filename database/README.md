@@ -23,7 +23,7 @@ It holds the local state files that track every AWS resource created by the tool
 
 ## counters/
 
-The `counters/` subdirectory holds one counter file per name pool (e.g. `vpc.count`, `subnet.count`). Each file contains a single integer: the index of the next name to draw from the corresponding pool in `com_arg.sh`.
+The `counters/` subdirectory holds one counter file per name pool (e.g. `vpc.count`, `subnet.count`). Each file contains a single integer: the index of the next name to draw from the corresponding pool in `common.sh`.
 
 ## These files are excluded from version control
 

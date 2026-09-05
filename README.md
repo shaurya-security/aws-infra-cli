@@ -2,7 +2,7 @@
   <img src="demo/screenshots/banner_aws_infra_cli.png" alt="aws-infra-cli" width="100%">
 </p>
 
-<h1 align="center"> AWS Infrastructure CLI </h1>
+<h1 align="center">AWS Infrastructure CLI</h1>
 
 <p align="center">
 A Bash CLI toolkit for managing AWS infrastructure — built from the AWS CLI up, with no Terraform, no CloudFormation, no console.
@@ -15,6 +15,22 @@ A Bash CLI toolkit for managing AWS infrastructure — built from the AWS CLI up
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT">
   <img src="https://img.shields.io/badge/Status-Active-success?style=flat-square" alt="Status">
 </p>
+
+---
+
+## 🧭 Where this fits
+
+Project **3** of 9 in a self-directed cloud/security learning roadmap — *Foundations → Infrastructure → Detection → Automation.*
+
+| # | Project | Relationship to this one |
+|---|---|---|
+| 1 | Sec Cloud Foundations | The gap this project was built to close (see [Background](#-background)) |
+| 2 | Sec Wazuh SSH Detection | Sibling project — detection engineering track |
+| **3** | **Tools AWS Bash CLI** | **This repo** |
+| 4 | Sec AWS Wazuh Pipeline | **Consumes this toolkit** — provisions the EC2 host for the CloudTrail + VPC Flow Logs pipeline |
+| 5 | Sec Wazuh Active Response | **Consumes this toolkit** — provisions the EC2 host for detection → containment |
+
+This toolkit isn't a detection or infrastructure-as-code project itself. It's the reusable AWS CLI layer that projects 4 and 5 build on top of, so their READMEs can focus on Wazuh and skip re-deriving VPC plumbing.
 
 ---
 
@@ -88,6 +104,8 @@ VPC (10.0.0.0/16)
 
 > 💡 The Bastion can be configured as a **NAT instance**, giving the private subnet outbound internet access without a managed NAT Gateway.
 
+This is also the exact shape of infrastructure projects 4 and 5 need — an EC2 host reachable for agent installs, sitting behind a security group chain. `create_environment` (or a smaller custom composition) is how that host gets provisioned.
+
 ---
 
 ## 📦 Functions by module
@@ -154,7 +172,7 @@ A complete cycle was run on **2026-06-06**. Full terminal output and screenshots
 # Prerequisites: AWS CLI v2 configured, Bash 5+, ssh-agent running
 
 git clone https://github.com/your-username/aws-infra-cli.git
-cd aws-infra-cli
+cd 03-tools-aws-bash-cli
 
 source scripts/infra.sh
 ```
@@ -168,9 +186,9 @@ From there, every function is available in your shell. Call them individually or
 ## 🗂️ Repository layout
 
 ```
-aws-infra-cli/
+03-tools-aws-bash-cli/
 ├── scripts/
-│   ├── com_arg.sh        # Central config: name pools, DB paths, color functions
+│   ├── common.sh          # Central config: name pools, DB paths, color functions
 │   ├── vpc.sh             # VPC lifecycle
 │   ├── subnet.sh          # Subnet lifecycle, auto CIDR assignment
 │   ├── dns_igw.sh         # Internet Gateway + DNS settings
@@ -185,9 +203,12 @@ aws-infra-cli/
 │   ├── BUGS.md            # Mistakes made and how each was fixed
 │   └── STORY.md           # How this got built
 ├── demo/
+│   ├── *.log              # Terminal output from a full create → use → delete cycle
 │   └── screenshots/       # Terminal output captures, organized by operation
 ├── database/              # Runtime state (.db files, excluded from git)
 │   └── counters/
+├── CHANGELOG.md
+├── LICENSE
 ├── .gitignore
 └── README.md
 ```
@@ -228,7 +249,7 @@ Each resource ID is stored locally in a pipe-delimited `.db` file on creation an
 - [x] NAT: Bastion as NAT instance with idempotent setup
 - [x] SSH: automatic SG IP refresh before every connection
 - [x] Cleanup: full teardown in correct dependency order
-- [ ] CloudTrail integration *(planned)*
+- [ ] CloudTrail integration *(picked up in project 4 — [Sec AWS Wazuh Pipeline](#-where-this-fits))*
 - [ ] S3 bucket management *(planned)*
 - [ ] IAM least-privilege templates *(planned)*
 

@@ -47,10 +47,10 @@ infra.sh
                                 └── dns_igw.sh
                                         └── subnet.sh
                                                 └── vpc.sh
-                                                        └── com_arg.sh
+                                                        └── common.sh
 ```
 
-Each script sources only the one directly below it. `com_arg.sh` is the single source of truth for all configuration, paths, and shared functions.
+Each script sources only the one directly below it. `common.sh` is the single source of truth for all configuration, paths, and shared functions.
 
 ---
 
@@ -58,7 +58,7 @@ Each script sources only the one directly below it. `com_arg.sh` is the single s
 
 | Script | Manages |
 |---|---|
-| `com_arg.sh` | Global config, name pools, DB paths, color functions, `next_name()` |
+| `common.sh` | Global config, name pools, DB paths, color functions, `next_name()` |
 | `vpc.sh` | VPC create / list / select / delete |
 | `subnet.sh` | Subnet create / list / select / delete, auto CIDR assignment |
 | `dns_igw.sh` | Internet Gateway, DNS attribute settings |
@@ -158,7 +158,7 @@ Skipping any step results in AWS returning a dependency error.
 
 ## Auto-naming and auto-CIDR
 
-Names are drawn from pools defined in `com_arg.sh`. The `next_name()` function reads a counter file, returns the name at that index, and increments the counter.
+Names are drawn from pools defined in `common.sh`. The `next_name()` function reads a counter file, returns the name at that index, and increments the counter.
 
 ```bash
 VPC_NAME=("shaurya-vpc" "shoumya-vpc" "rahul-vpc")

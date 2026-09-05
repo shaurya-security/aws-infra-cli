@@ -45,7 +45,7 @@ The toolkit will load the key automatically the first time you call `ssh_bastion
 
 ```bash
 git clone https://github.com/your-username/aws-infra-cli.git
-cd aws-infra-cli
+cd 03-tools-aws-bash-cli
 
 # Source the top-level orchestration script.
 # It chains all dependencies automatically.
@@ -54,11 +54,13 @@ source scripts/infra.sh
 
 You do not need to source individual scripts. `infra.sh` sources `instance.sh`, which sources `sg.sh`, and so on down the chain.
 
+> ⚠️ **Known issue:** the sourcing chain currently references a fixed `$HOMELESS` path (`$HOME/scratch`) rather than resolving each script's location relative to `scripts/`, and `vpc.sh` still points at the pre-rename `common.sh` filename (`com_arg.sh`) in its own `source` line. Both are leftovers from local development and are tracked as a fix, not treated as cosmetic — see [`docs/BUGS.md`](BUGS.md) for the kind of issue this project documents rather than hides. If `source scripts/infra.sh` fails to find a module for you, symlink or copy the contents of `scripts/` into `$HOME/scratch/` as a workaround until this is resolved upstream.
+
 ---
 
 ## Region and naming
 
-All defaults live in `scripts/com_arg.sh`:
+All defaults live in `scripts/common.sh`:
 
 ```bash
 REGION="ap-south-1"
