@@ -1,10 +1,25 @@
 # Story
 
+## Phase Breakdown
+
+| Phase | Focus |
+|---------|------|
+| **01** | Linux command line, filesystem, users, permissions, package management, networking |
+| **02** | Core cybersecurity concepts, authentication, encryption, access control, common attacks |
+| **03** | Bash automation, Python utilities, log parsing, reusable scripting |
+| **04** | AWS fundamentals, IAM, EC2, VPC, AWS CLI automation |
+| **05** | Detection engineering, log analysis, cloud telemetry, detection logic |
+| **06** | SIEM investigations, Wazuh, MITRE ATT&CK mapping, incident response workflows |
+
+> **Phase 07 onward:** Project-based work applying the skills developed in the previous phases.
+
+---
+
 ## Where this started
 
 In Phase 4 of a nine-phase self-directed cybersecurity and cloud learning roadmap, I completed a guided AWS CLI lab. The lab covered the full stack: VPC, subnets, internet gateway, route tables, security groups, EC2, S3, IAM, CloudTrail. I ran every command. I saw every resource created.
 
-When it was done, I couldn't reproduce any of it on my own.
+When it was done, I couldn't reproduce any of it.
 
 I recognized the gap but didn't immediately go back to fix it. Phases 5 and 6 followed — cloud security, SOC workflows, SIEM. Confidence rebuilt on different ground. The AWS gap stayed.
 
